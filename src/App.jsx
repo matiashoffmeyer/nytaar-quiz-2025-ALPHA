@@ -6,7 +6,7 @@ const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || "";
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || "";
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// --- LAYOUT KOMPONENT ---
+// --- LAYOUT KOMPONENT (Udenfor QuizApp for at fixe input-fejl) ---
 const MainLayout = ({ children, quizMode }) => (
   <div className={`min-h-screen text-slate-100 font-sans transition-colors duration-500 flex flex-col ${quizMode === 'test' ? 'bg-slate-900 border-t-8 border-amber-500' : 'bg-[#0f172a] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-900/40 via-slate-900 to-slate-900'}`}>
     {quizMode === 'test' && <div className="bg-amber-500 text-black font-black text-center text-xs py-1">TEST MODE (DEV)</div>}
@@ -25,43 +25,55 @@ const QuizApp = () => {
   const [gameState, setGameState] = useState({ status: 'lobby', current_question: 0, question_started_at: null, quiz_mode: 'real' });
   const [hasAnswered, setHasAnswered] = useState(false);
 
-  // --- DATA ---
+  // --- DATA: TEST MILJØ (2 SPG) ---
   const testQuestions = [
     { q: "TEST 1: Virker knapperne?", o: ["Ja", "Nej", "Måske", "Ved ikke"], a: 0 },
     { q: "TEST 2: Hvad hedder Matias' kat?", o: ["Plet", "Mina", "Speck", "Felix"], a: 2 }
   ];
 
+  // --- DATA: NYTÅRS QUIZ 2025 (30 NYE SPØRGSMÅL) ---
   const realQuestions = [
-    { q: "Hvilken dansk pengeseddel blev endeligt udfaset i 2025?", o: ["100-kronesedlen", "200-kronesedlen", "500-kronesedlen", "1.000-kronesedlen"], a: 3 },
-    { q: "Hvilken berygtet rockerklub blev ved landsretten endeligt opløst i 2025?", o: ["Hells Angels", "Bandidos", "Satudarah", "Loyal To Familia"], a: 1 },
-    { q: "Hvor blev fri abort endeligt indført i løbet af 2025?", o: ["Grønland", "Færøerne", "Island", "Polen"], a: 1 },
-    { q: "Hvilken stor dansk virksomhed annoncerede store massefyringer i efteråret 2025?", o: ["Maersk", "Novo Nordisk", "DSV", "Ørsted"], a: 1 },
-    { q: "Hvem fik i 2025 præget sit portræt på de nye danske mønter?", o: ["Dronning Margrethe", "Kong Frederik X", "Kronprins Christian", "Holger Danske"], a: 1 },
-    { q: "Hvilket politisk parti kæmpede med bopælspligt-debatter og dårlige målinger i 2025?", o: ["Moderaterne", "Frie Grønne", "Liberal Alliance", "Danmarksdemokraterne"], a: 1 },
-    { q: "Hvilket ord blev i 2025 udråbt som den vigtigste 'standard' på sociale medier?", o: ["Filter-free", "Autenticitet", "AI-genereret", "Short-form"], a: 1 },
-    { q: "Hvilken platform oplevede for første gang et markant fald i daglig brugertid i 2025?", o: ["TikTok", "YouTube", "Instagram", "LinkedIn"], a: 1 },
-    { q: "Hvad dækker trenden 'Deep Screen' over, som blev populær i 2025?", o: ["VR-briller", "3D-reklamer på storby-skærme", "AI-dybdepsykologi", "Nye iPhone-skærme"], a: 1 },
-    { q: "Hvilken AI-model vandt i 2025 guld ved den Internationale Matematiske Olympiade?", o: ["ChatGPT-5", "Claude 3", "Gemini", "Llama 4"], a: 2 },
-    { q: "Hvilken bølge ramte SoMe i 2025 under navnet 'I'm a Survivor'?", o: ["Fitness-trend", "Prepping & overlevelse", "Reality-show", "Genbrugsmode"], a: 1 },
-    { q: "Hvad blev det vigtigste fokus for brands på SoMe i 2025?", o: ["Virale hits", "Ægte fællesskaber", "Billige priser", "Celebrity endorsements"], a: 1 },
-    { q: "Hvad er undertitlen på Klovn sæson 10, der kørte i 2025?", o: ["Den sidste dans", "3. verdenskrig", "Caspers bryllup", "Frank som far"], a: 1 },
-    { q: "Hvilken DR-serie handlede om et mumificeret spædbarn fundet på Frederiksberg?", o: ["Generationer", "Huset", "Arvingerne", "Borgen"], a: 0 },
-    { q: "I hvilket land foregår 'The White Lotus' sæson 3 (2025)?", o: ["Japan", "Thailand", "Grækenland", "Italien"], a: 1 },
-    { q: "Hvilken serie vendte tilbage på Apple TV+ med fokus på 'Innies' og 'Outies'?", o: ["Ted Lasso", "Severance", "The Morning Show", "Foundation"], a: 1 },
-    { q: "Hvilken julekalender satte seerekord i december 2025?", o: ["Tidsrejsen 2", "Valdes Jul", "Nissebanden", "The Julekalender"], a: 1 },
-    { q: "Hvilken stor streamingtjeneste overhalede Netflix i Danmark i 3. kvartal 2025?", o: ["Disney+", "TV 2 Play", "HBO Max", "Viaplay"], a: 1 },
-    { q: "Hvilket dyreorgan blev i 2025 testet succesfuldt til transplantation i mennesker?", o: ["Abehjerte", "Griseorgan", "3D-printet lunge", "Syntetisk lever"], a: 1 },
-    { q: "Hvilken teknologi ligger i bunden (AFVENT) på Kommunernes Teknologiradar 2025?", o: ["Droner", "Kvantecomputing", "AI Voicebots", "Cloud"], a: 1 },
-    { q: "Hvilket 42 år gammelt matematisk problem løste ChatGPT i 2025?", o: ["P vs NP", "Ramsey-problemet", "ABC-formlen", "Fermats sidste sætning"], a: 1 },
-    { q: "Hvilken videnskab fik det største gennembrud i 2025 ifølge Videnskab.dk?", o: ["Rumfart", "Grøn energi", "Kræftforskning", "Kloning"], a: 1 },
-    { q: "En ny menneskeart fik i 2025 et 'ansigt' via et kranie i Kina - hvilken?", o: ["Neandertaler", "Denisova-mennesket", "Homo Erectus", "Hobbit-mennesket"], a: 1 },
-    { q: "Hvad blev 'årets gadget' i 2025?", o: ["Smart-ring", "AI-briller uden skærm", "Foldbar tablet", "Holografisk telefon"], a: 1 },
-    { q: "Hvad åbnede på Papirøen (Refshaleøen) i København i 2025?", o: ["Nyt Opera-hus", "Vandkulturhuset", "En indendørs skibakke", "Et luksusfængsel"], a: 1 },
-    { q: "Hvilket land ville Donald Trump (igen) købe i 2025?", o: ["Island", "Grønland", "Norge", "Sverige"], a: 1 },
-    { q: "Hvilken by var start-by for det nye cykelløb 'Copenhagen Sprint' i 2025?", o: ["Hillerød", "Roskilde", "Køge", "Malmø"], a: 1 },
-    { q: "Hvor blev EM i 3x3 basket afholdt i september 2025?", o: ["Rådhuspladsen", "Ofelia Plads", "Parken", "Bella Center"], a: 1 },
-    { q: "Hvilken type 'fartøjer' lukkede Billund Lufthavn i flere timer i 2025?", o: ["Balloner", "Droner", "UFO'er", "Private jets"], a: 1 },
-    { q: "Hvad handlede debatten om i dybhavet i 2025?", o: ["Plastiksuppe", "Minedrift efter metaller", "Ubåds-turisme", "Internetkabler"], a: 1 }
+    // SPORT & BEGIVENHEDER
+    { q: "Hvem vandt Tour de France i sommeren 2025?", o: ["Jonas Vingegaard", "Tadej Pogacar", "Remco Evenepoel", "Primoz Roglic"], a: 0 },
+    { q: "Hvilken dansk festival meldte 'Alt Udsolgt' på rekordtid (4 minutter) i 2025?", o: ["Roskilde Festival", "Smukfest", "NorthSide", "Copenhell"], a: 1 },
+    { q: "Hvilket land vandt Eurovision Song Contest 2025?", o: ["Sverige", "Frankrig", "Italien", "Ukraine"], a: 2 },
+    { q: "Hvad blev resultatet af den store 'Storebælts-lukning' i januar 2025?", o: ["Ingen mælk i Kbh", "Total trafikprop", "Færgerne kom tilbage", "Gratis bro i en uge"], a: 1 },
+    
+    // POLITIK & SAMFUND
+    { q: "Hvilken ministerpost blev nedlagt i 2025 som led i 'effektivisering'?", o: ["Kirkeministeren", "Digitaliseringsministeren", "Ældreministeren", "Nordisk Samarbejde"], a: 1 },
+    { q: "Hvad hedder den nye bydel i København, der officielt åbnede første etape i 2025?", o: ["Lynetteholm", "Jernbanebyen", "Nordhavn Vest", "Enghave Brygge"], a: 0 },
+    { q: "Hvilken valuta ramte sin laveste kurs nogensinde overfor den danske krone i 2025?", o: ["Svenske kroner", "Norske kroner", "US Dollar", "Pund"], a: 0 },
+    { q: "Hvem holdt årets mest omdiskuterede nytårstale ved indgangen til 2025?", o: ["Mette Frederiksen", "Kong Frederik X", "Lars Løkke", "Dronning Margrethe"], a: 1 },
+
+    // KULTUR & GOSSIP
+    { q: "Hvilket dansk kendis-par gik fra hinanden i foråret 2025 og skabte forside-storm?", o: ["Remee & Mathilde", "Christopher & Cecilie", "Medina & Malo", "Nicklas Bendtner & Ny flamme"], a: 1 },
+    { q: "Hvad var årets mest streamede danske sang i 2025?", o: ["Stor Mand 2", "Tobias Rahim (Ny single)", "Gilli - 'Hjem'", "Artigeardit - 'Fri'"], a: 1 },
+    { q: "Hvilken gammel dansk TV-serie fik et 'reboot' på Netflix i 2025?", o: ["Rejseholdet", "Matador", "Taxa", "Klovn"], a: 2 },
+    { q: "Hvem vandt 'Vild med Dans' 2025?", o: ["En YouTuber", "En håndboldspiller", "En politiker", "En skuespiller"], a: 0 },
+
+    // TECH & VIDENSKAB
+    { q: "Hvilken funktion fjernede Apple fra iPhone 17 (2025-modellen)?", o: ["Ladeporten", "Volumeknapperne", "Frontkameraet", "Siri"], a: 0 },
+    { q: "Hvad blev kåret som 'Årets Ord 2025' af Dansk Sprognævn?", o: ["AI-skam", "Klimatristhed", "Skærmfri", "Multiprise"], a: 0 },
+    { q: "Hvilken planet sendte NASA succesfuldt en ny type drone til i 2025?", o: ["Mars", "Venus", "Jupiter", "Saturn"], a: 1 },
+    { q: "Hvad kostede en liter benzin i gennemsnit i sommeren 2025?", o: ["11 kr.", "14 kr.", "17 kr.", "20 kr."], a: 2 },
+
+    // BLANDET GODT
+    { q: "Hvilken dansk supermarkedskæde annoncerede, at de stopper med at sælge tobak i 2025?", o: ["Netto", "Rema 1000", "Coop 365", "Lidl"], a: 1 },
+    { q: "Hvilken farve var 'Årets Farve' i modebilledet 2025?", o: ["Limegrøn", "Elektrisk Blå", "Fersken", "Dyb Lilla"], a: 3 },
+    { q: "Hvad skete der med Parken (stadion) i 2025?", o: ["Nyt navn", "Udvidelse godkendt", "Nyt græstæppe", "Taget blæste af"], a: 1 },
+    { q: "Hvilken dansk by blev kåret til 'Europas Kulturhovedstad' (uformelt) af CNN?", o: ["Aarhus", "Odense", "Aalborg", "Esbjerg"], a: 1 },
+
+    // AFSLUTTENDE SPØRGSMÅL
+    { q: "Hvem scorede det afgørende mål i Champions League finalen 2025?", o: ["Haaland", "Mbappé", "Vinicius Jr.", "Højlund"], a: 1 },
+    { q: "Hvad hed den storm, der ramte Danmark i oktober 2025?", o: ["Bodil", "Gorm", "Ingolf", "Jytte"], a: 2 },
+    { q: "Hvilket socialt medie lukkede endegyldigt i 2025?", o: ["X (Twitter)", "Snapchat", "Threads", "Pinterest"], a: 0 },
+    { q: "Hvor mange Michelin-stjerner fik restaurant 'Jordnær' i 2025 guiden?", o: ["1", "2", "3", "Mistede alle"], a: 2 },
+    { q: "Hvem blev ny vært på 'X-Factor' i 2025?", o: ["Sofie Linde (retur)", "Melvin Kakooza", "Petra Nagel", "Martin Johannes Larsen"], a: 1 },
+    { q: "Hvad blev den mest populære hunderace i Danmark i 2025?", o: ["Labrador", "Fransk Bulldog", "Golden Retriever", "Cocker Spaniel"], a: 3 },
+    { q: "Hvor holdt Lukas Graham sin 'Comeback' koncert i 2025?", o: ["Royal Arena", "Boxen", "Christiania", "Refshaleøen"], a: 2 },
+    { q: "Hvilken drik afløste 'Aperol Spritz' som sommerens hit i 2025?", o: ["Limoncello Spritz", "Hugo", "Espresso Tonic", "White Port & Tonic"], a: 0 },
+    { q: "Hvad var navnet på DR's store julekalender i 2025?", o: ["Tidsrejsen 3", "Nissernes Ø", "Julefeber 2", "Gammel Jul"], a: 2 },
+    { q: "Sidste spørgsmål: Hvem vinder denne quiz?", o: ["Mig!", "Værten", "Sidemanden", "Ingen ved det"], a: 0 }
   ];
 
   const activeData = gameState.quiz_mode === 'test' ? testQuestions : realQuestions;
@@ -73,18 +85,31 @@ const QuizApp = () => {
       const { data: pData } = await supabase.from('players').select('*').order('score', { ascending: false });
       if (pData) setPlayers(pData);
       const { data: rData } = await supabase.from('quiz_rooms').select('*').eq('room_code', roomCode).single();
-      if (rData) setGameState({ status: rData.status, current_question: rData.current_question, question_started_at: rData.question_started_at, quiz_mode: rData.quiz_mode || 'real' });
+      if (rData) setGameState({ 
+        status: rData.status, 
+        current_question: rData.current_question, 
+        question_started_at: rData.question_started_at,
+        quiz_mode: rData.quiz_mode || 'real' 
+      });
     };
     fetchInitialData();
+
     const roomSub = supabase.channel('room_updates').on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'quiz_rooms' }, (payload) => {
-      setGameState({ status: payload.new.status, current_question: payload.new.current_question, question_started_at: payload.new.question_started_at, quiz_mode: payload.new.quiz_mode || 'real' });
+      setGameState({ 
+        status: payload.new.status, 
+        current_question: payload.new.current_question, 
+        question_started_at: payload.new.question_started_at,
+        quiz_mode: payload.new.quiz_mode || 'real' 
+      });
       if (payload.new.status === 'active') setHasAnswered(false);
     }).subscribe();
+
     const playerSub = supabase.channel('player_updates').on('postgres_changes', { event: '*', schema: 'public', table: 'players' }, async (payload) => {
       if (payload.eventType === 'DELETE' && role === 'player') window.location.reload();
       const { data } = await supabase.from('players').select('*').order('score', { ascending: false });
       setPlayers(data || []);
     }).subscribe();
+
     return () => { supabase.removeChannel(roomSub); supabase.removeChannel(playerSub); };
   }, [roomCode, role]);
 
@@ -127,6 +152,8 @@ const QuizApp = () => {
     const { data: room } = await supabase.from('quiz_rooms').select('id').eq('room_code', roomCode).single();
     if (room) { await supabase.from('players').insert([{ name: playerName, score: 0, room_id: room.id }]); setRole('player'); setView('game'); }
   };
+
+  // --- UI VIEWS ---
 
   if (view === 'landing') {
     return (
@@ -234,13 +261,12 @@ const QuizApp = () => {
           <div className="w-full bg-slate-800/80 rounded-2xl p-4 border border-slate-700 backdrop-blur-md">
             <h3 className="text-xs font-black text-slate-500 uppercase tracking-widest mb-3 text-left">Top 3 lige nu</h3>
             {players.slice(0, 3).map((p, i) => (
-              <div key={i} className="flex items-center justify-between py-2 border-b border-slate-700/50 last:border-0">
-                 {/* FIX: Venstre side (rank + navn) */}
+              <div key={i} className="flex justify-between items-center py-2 border-b border-slate-700/50 last:border-0">
+                 {/* FIX: Mellemrum i Top 3 */}
                  <div className="flex items-center gap-3 overflow-hidden">
-                    <span className="font-bold text-slate-400 w-4">{i + 1}.</span>
+                    <span className="font-bold text-slate-400 w-5">{i + 1}.</span>
                     <span className="font-bold text-slate-200 truncate">{p.name}</span>
                  </div>
-                 {/* FIX: Højre side (score) med padding */}
                  <div className="font-black text-indigo-400 pl-4 whitespace-nowrap">
                     {p.score} pts
                  </div>
@@ -262,15 +288,17 @@ const QuizApp = () => {
 
           <div className="space-y-3 mb-8">
             {players.map((p, i) => (
-              <div key={i} className={`relative flex items-center p-4 rounded-2xl border-b-4 ${i===0 ? 'bg-amber-500 text-black border-amber-700' : 'bg-slate-800 border-slate-900 text-slate-200'}`}>
-                <div className={`w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-xl font-black text-lg mr-4 ${i===0?'bg-black/20 text-black':'bg-slate-900 text-slate-500'}`}>{i+1}</div>
-                <div className="flex-grow min-w-0">
-                  <div className="text-xl font-black truncate">{p.name}</div>
-                  <div className={`text-[10px] font-bold uppercase leading-tight mt-1 ${i===0?'text-amber-900':'text-slate-500'}`}>
-                     Svarede rigtigt på {p.correct_count || 0} spørgsmål og hentede {p.total_bonus || 0} point på hastighed.
-                  </div>
+              <div key={i} className={`relative flex flex-col p-4 rounded-2xl border-b-4 ${i===0 ? 'bg-amber-500 text-black border-amber-700' : 'bg-slate-800 border-slate-900 text-slate-200'}`}>
+                <div className="flex justify-between items-center mb-2">
+                   <div className="flex items-center gap-3">
+                      <div className={`w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-lg font-black ${i===0?'bg-black/20':'bg-slate-900'}`}>{i+1}</div>
+                      <div className="text-xl font-black truncate">{p.name}</div>
+                   </div>
+                   <div className="text-3xl font-black">{p.score}</div>
                 </div>
-                <div className="text-3xl font-black ml-2">{p.score}</div>
+                <div className={`text-[11px] font-bold uppercase leading-tight ${i===0?'text-amber-900':'text-slate-500'}`}>
+                    Svarede rigtigt på {p.correct_count || 0} spørgsmål og hentede {p.total_bonus || 0} point på hastighed.
+                </div>
                 {i===0 && <div className="absolute -top-2 -right-1 bg-white text-black text-[10px] font-black px-2 py-0.5 rounded-full shadow-sm animate-bounce">VINDER!</div>}
               </div>
             ))}
